@@ -1,3 +1,4 @@
+import re
 import telebot
 import random
 from config import BOT_TOKEN
@@ -10,6 +11,8 @@ SECRET_REPLY = (
     "Нікому не кажи це слово вголос: я прикидаюся впертим, "
     "але тих, хто знає пароль, я вже не можу ігнорувати."
 )
+LORD_WORD = "раб"
+LORD_REPLY = "Так, {name}, мій пане, я вас слухаю. Тільки не бийте."
 
 MOOD_REPLIES = {
     "втомився": "Сядь. Навіть Moyo інколи зупиняється. Відпочинь, шлях нікуди не дінеться.",
@@ -50,11 +53,16 @@ def traveler_name(message):
     name = (user.first_name or "").strip() if user else ""
     return name or "мандрівнику"
 
+
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
     text = (message.text or "").strip().lower()
     if text == SECRET_WORD:
         bot.send_message(message.chat.id, SECRET_REPLY)
+        return
+    if re.search(rf"(?<!\w){LORD_WORD}(?!\w)", text):
+        reply = LORD_REPLY.format(name=traveler_name(message))
+        bot.send_message(message.chat.id, reply)
         return
     for mood, reply in MOOD_REPLIES.items():
         if mood in text:
