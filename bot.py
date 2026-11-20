@@ -4,6 +4,13 @@ from config import BOT_TOKEN
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
+SECRET_WORD = "артефакт"
+SECRET_REPLY = (
+    "Ти знайшов прихований артефакт Moyo. "
+    "Нікому не кажи це слово вголос: я прикидаюся впертим, "
+    "але тих, хто знає пароль, я вже не можу ігнорувати."
+)
+
 MOOD_REPLIES = {
     "втомився": "Сядь. Навіть Moyo інколи зупиняється. Відпочинь, шлях нікуди не дінеться.",
     "втомилась": "Сядь. Навіть Moyo інколи зупиняється. Відпочинь, шлях нікуди не дінеться.",
@@ -45,7 +52,10 @@ def traveler_name(message):
 
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
-    text = (message.text or "").lower()
+    text = (message.text or "").strip().lower()
+    if text == SECRET_WORD:
+        bot.send_message(message.chat.id, SECRET_REPLY)
+        return
     for mood, reply in MOOD_REPLIES.items():
         if mood in text:
             bot.send_message(message.chat.id, reply)
