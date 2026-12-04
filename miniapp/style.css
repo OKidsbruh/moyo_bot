@@ -1,0 +1,63 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 24px 16px;
+    background-color: #1f1b2e;
+    color: #ffffff;
+    font-family: sans-serif;
+}
+
+.app {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.subtitle {
+    margin-top: 8px;
+    margin-bottom: 24px;
+    color: #c9c3dc;
+}
+
+.card {
+    margin-bottom: 20px;
+    padding: 24px;
+    background-color: #2d2745;
+    border-radius: 16px;
+}
+
+.avatar {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+#quest-button,
+#inventory-button {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 12px;
+    background-color: #7c5cff;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#quest-button:hover,
+#inventory-button:hover {
+    background-color: #6244d8;
+}
+
+#inventory-list {
+    padding-left: 20px;
+    text-align: left;
+}

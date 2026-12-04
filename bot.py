@@ -53,6 +53,101 @@ def traveler_name(message):
     name = (user.first_name or "").strip() if user else ""
     return name or "мандрівнику"
 
+@bot.message_handler(commands=["start"])
+
+def handle_start(message):
+    user_name = message.from_user.first_name
+    text = (
+f"Вітаю у світі пригод, {user_name}! 🗺️\n"
+"Я твій особистий провідник у цьому квесті.\n"
+"Напиши /help, щоб подивитися мої можливості."
+
+)
+    bot.send_message(message.chat.id, text)
+
+
+
+RIDDLES = [
+    "🗺️ Що можна побачити на карті, але не можна знайти в лісі?\nВідповідь: дорогу.",
+    "🏔️ Чим більше йдеш, тим більше їх залишаєш позаду. Що це?\nВідповідь: сліди.",
+    "🧭 Завжди показує напрямок, але ніколи не рухається сам. Що це?\nВідповідь: компас.",
+    "🏰 Я маю стіни, вежі та ворота, але в мені ніхто не живе. Що це?\nВідповідь: покинутий замок."
+]
+
+@bot.message_handler(commands=["riddle"])
+def handle_riddle(message):
+    riddle = random.choice(RIDDLES)
+
+    text = (
+        "🧙 Загадка від Moyo:\n\n"
+        f"{riddle}"
+    )
+
+    bot.send_message(message.chat.id, text)
+HELP_TEXT = (
+"📜 Що вміє твій провідник:\n"
+"/start - познайомитися з провідником\n"
+"/help - показати цю довідку\n"
+"/quest - отримати завдання на подорож\n"
+"/inventory - переглянути наплічник\n"
+"/riddle - отримати загадку\n"
+"/dice - кинути кубик\n\n"
+"Або просто напиши мені будь-яке повідомлення!"
+)
+@bot.message_handler(commands=["help"])
+def handle_help(message):
+    bot.send_message(message.chat.id, HELP_TEXT)
+@bot.message_handler(commands=["dice"])
+def handle_dice(message):
+    dice_message = bot.send_dice(message.chat.id, emoji="🎲")
+    bot.send_message(
+        message.chat.id,
+        f"Ти кинув кубик і випало число: {dice_message.dice.value}"
+    )
+    return dice_message.dice.value
+
+QUEST_TASKS = [
+    "🗺️ Знайди стару карту, яка веде до загубленого міста.",
+    "🐉 Відшукай драконяче яйце у таємничій печері.",
+    "🏰 Досліди покинутий замок і знайди скарб.",
+    "🌲 Пройди крізь зачарований ліс та знайди магічне дерево.",
+    "💎 Знайди кристал, який виконує одне бажання."
+]
+
+INVENTORY_POOL = [
+    "⚔️ Срібний меч",
+    "🛡️ Магічний щит",
+    "💎 Кристал сили",
+    "🧪 Зілля здоров'я",
+    "🗝️ Золотий ключ",
+    "📜 Стародавній сувій"
+]
+
+@bot.message_handler(commands=["quest"])
+def handle_quest(message):
+    quest = random.choice(QUEST_TASKS)
+
+    text = (
+        "📜 Твоє нове завдання:\n\n"
+        f"⚔️ {quest}\n\n"
+        "Успіхів у пригоді, мандрівнику!"
+    )
+
+    bot.send_message(message.chat.id, text)
+
+
+@bot.message_handler(commands=["inventory"])
+def handle_inventory(message):
+    items = random.sample(INVENTORY_POOL, 3)
+
+    text = "🎒 Твій наплічник:\n\n"
+
+    for item in items:
+        text += f"- {item}\n"
+
+    bot.send_message(message.chat.id, text)
+
+
 
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
