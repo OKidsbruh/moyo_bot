@@ -37,3 +37,23 @@ document.getElementById("inventory-button").addEventListener("click", function()
         availableItems.splice(randomIndex, 1);
     }
 });
+
+
+// Варіанти настрою провідника
+const MOOD_PHRASES = [
+    "Сповнений енергії та готовий підкорювати гори!",
+    "Задумливо дивлюся на зоряне небо...",
+    "Трохи втомився біля багаття, але чекаю на похід.",
+    "Сьогодні чудовий день для нових пригод!",
+    "Відчуваю, що на нас чекає щось загадкове..."
+];
+
+// Знаходимо кнопку та абзац настрою
+const moodButton = document.getElementById("mood-button");
+const moodText = document.getElementById("mood-text");
+
+// Випадково обираємо та показуємо настрій після кліку
+moodButton.addEventListener("click", function() {
+    const randomIndex = Math.floor(Math.random() * MOOD_PHRASES.length);
+    moodText.textContent = MOOD_PHRASES[randomIndex];
+});
