@@ -15,13 +15,54 @@ const INVENTORY_POOL = [
     "📜 Стародавній сувій"
 ];
 
-document.getElementById("quest-button").addEventListener("click", function() {
+// Варіанти настрою провідника
+const MOOD_PHRASES = [
+    "Сповнений енергії та готовий підкорювати гори!",
+    "Задумливо дивлюся на зоряне небо...",
+    "Трохи втомився біля багаття, але чекаю на похід.",
+    "Сьогодні чудовий день для нових пригод!",
+    "Відчуваю, що на нас чекає щось загадкове..."
+];
+
+// Лічильник дій за поточний сеанс
+let clickCount = 0;
+
+// Знаходимо елементи сторінки
+const questButton = document.getElementById("quest-button");
+const inventoryButton = document.getElementById("inventory-button");
+const moodButton = document.getElementById("mood-button");
+
+const questText = document.getElementById("quest-text");
+const inventoryList = document.getElementById("inventory-list");
+const moodText = document.getElementById("mood-text");
+
+const questTimestamp = document.getElementById("quest-timestamp");
+const inventoryTimestamp = document.getElementById("inventory-timestamp");
+const moodTimestamp = document.getElementById("mood-timestamp");
+const clickCountText = document.getElementById("click-count");
+
+// Оновлюємо час картки та збільшуємо загальний лічильник
+function registerAction(timestampElement) {
+    const currentTime = new Date().toLocaleTimeString("uk-UA", {
+        hour12: false
+    });
+
+    timestampElement.textContent = `Оновлено о ${currentTime}`;
+
+    clickCount++;
+    clickCountText.textContent = clickCount;
+}
+
+// Генеруємо нове завдання
+questButton.addEventListener("click", function() {
     const randomIndex = Math.floor(Math.random() * QUEST_TASKS.length);
-    document.getElementById("quest-text").textContent = QUEST_TASKS[randomIndex];
+    questText.textContent = QUEST_TASKS[randomIndex];
+
+    registerAction(questTimestamp);
 });
 
-document.getElementById("inventory-button").addEventListener("click", function() {
-    const inventoryList = document.getElementById("inventory-list");
+// Генеруємо вміст наплічника
+inventoryButton.addEventListener("click", function() {
     const availableItems = [...INVENTORY_POOL];
 
     inventoryList.innerHTML = "";
@@ -36,24 +77,14 @@ document.getElementById("inventory-button").addEventListener("click", function()
 
         availableItems.splice(randomIndex, 1);
     }
+
+    registerAction(inventoryTimestamp);
 });
 
-
-// Варіанти настрою провідника
-const MOOD_PHRASES = [
-    "Сповнений енергії та готовий підкорювати гори!",
-    "Задумливо дивлюся на зоряне небо...",
-    "Трохи втомився біля багаття, але чекаю на похід.",
-    "Сьогодні чудовий день для нових пригод!",
-    "Відчуваю, що на нас чекає щось загадкове..."
-];
-
-// Знаходимо кнопку та абзац настрою
-const moodButton = document.getElementById("mood-button");
-const moodText = document.getElementById("mood-text");
-
-// Випадково обираємо та показуємо настрій після кліку
+// Випадково обираємо настрій провідника
 moodButton.addEventListener("click", function() {
     const randomIndex = Math.floor(Math.random() * MOOD_PHRASES.length);
     moodText.textContent = MOOD_PHRASES[randomIndex];
+
+    registerAction(moodTimestamp);
 });

@@ -63,3 +63,22 @@ body {
     padding-left: 20px;
     text-align: left;
 }
+
+
+/* Час останнього оновлення карток */
+.timestamp {
+    margin: 12px 0 0;
+    color: #aaa3bd;
+    font-size: 12px;
+}
+
+/* Статистика дій за поточний сеанс */
+.session-stat {
+    margin: 8px 0 24px;
+    color: #c9c3dc;
+    font-size: 14px;
+}
+
+.session-stat strong {
+    color: #ffffff;
+}
