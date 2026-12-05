@@ -171,19 +171,37 @@ def handle_inventory(message):
 
     bot.send_message(message.chat.id, text)
 
+
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
     payload = json.loads(message.web_app_data.data)
+
     if payload.get("type") == "quest":
         task = payload.get("task", "")
+
         text = (
             f"🎯 Провідник отримав твоє завдання з Mini App!\n\n"
             f"Твій квест:\n«{task}»\n\n"
-            f"Гарної подорожі, мандрівнику!🗺️")
+            f"Гарної подорожі, мандрівнику! 🗺️"
+        )
+
         bot.send_message(message.chat.id, text)
+
+    elif payload.get("type") == "inventory":
+        items = payload.get("items", [])
+
+        text = (
+            "🎒 Провідник отримав твоє спорядження!\n\n"
+            "Твій наплічник:\n• "
+            + "\n• ".join(items)
+        )
+
+        bot.send_message(message.chat.id, text)
+
     else:
         text = "Отримано невідомі дані з веб-додатка."
         bot.send_message(message.chat.id, text)
+
 
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
