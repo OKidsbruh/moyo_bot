@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f1b2e">
     <title>Провідник квесту</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
     <div class="app">
@@ -17,6 +19,7 @@
             <p id="quest-text">Натисни кнопку, щоб отримати завдання</p>
             <button id="quest-button">Нове завдання</button>
             <p class="timestamp" id="quest-timestamp">Востаннє оновлено: ще не оновлювалося</p>
+            <p class="send-hint" id="quest-hint" hidden>💡 Натискання кнопки внизу збереже твій вибір та поверне тебе до чату</p>
         </div>
 
         <div class="card">
@@ -26,6 +29,7 @@
             </ul>
             <button id="inventory-button">Перевірити наплічник</button>
             <p class="timestamp" id="inventory-timestamp">Востаннє оновлено: ще не оновлювалося</p>
+            <p class="send-hint" id="inventory-hint" hidden>💡 Натискання кнопки внизу збереже твій вибір та поверне тебе до чату</p>
         </div>
 
         <div class="card">
