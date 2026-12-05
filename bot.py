@@ -1,8 +1,11 @@
 import re
 import telebot
+from telebot import types
 import random
 from config import BOT_TOKEN
 
+
+MINIAPP_URL = "https://okidsbruh.github.io/moyo_bot_pages/"
 bot = telebot.TeleBot(BOT_TOKEN)
 
 SECRET_WORD = "артефакт"
@@ -66,6 +69,23 @@ f"Вітаю у світі пригод, {user_name}! 🗺️\n"
     bot.send_message(message.chat.id, text)
 
 
+@bot.message_handler(commands=["app"])
+def handle_app(message):
+    keyboard = types.InlineKeyboardMarkup()
+
+    button = types.InlineKeyboardButton(
+        text="Відкрити екран асистента 🗺️",
+        web_app=types.WebAppInfo(url=MINIAPP_URL)
+    )
+
+    keyboard.add(button)
+
+    bot.send_message(
+        message.chat.id,
+        "🗺️ Відкрий екран мого асистента:",
+        reply_markup=keyboard
+    )
+
 
 RIDDLES = [
     "🗺️ Що можна побачити на карті, але не можна знайти в лісі?\nВідповідь: дорогу.",
@@ -84,16 +104,19 @@ def handle_riddle(message):
     )
 
     bot.send_message(message.chat.id, text)
+
 HELP_TEXT = (
-"📜 Що вміє твій провідник:\n"
-"/start - познайомитися з провідником\n"
-"/help - показати цю довідку\n"
-"/quest - отримати завдання на подорож\n"
-"/inventory - переглянути наплічник\n"
-"/riddle - отримати загадку\n"
-"/dice - кинути кубик\n\n"
-"Або просто напиши мені будь-яке повідомлення!"
+    "📜 Що вміє твій провідник:\n"
+    "/start - познайомитися з провідником\n"
+    "/help - показати цю довідку\n"
+    "/app - відкрити екран асистента\n"
+    "/quest - отримати завдання на подорож\n"
+    "/inventory - переглянути наплічник\n"
+    "/riddle - отримати загадку\n"
+    "/dice - кинути кубик\n\n"
+    "Або просто напиши мені будь-яке повідомлення!"
 )
+
 @bot.message_handler(commands=["help"])
 def handle_help(message):
     bot.send_message(message.chat.id, HELP_TEXT)
