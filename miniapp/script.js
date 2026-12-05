@@ -1,3 +1,11 @@
+
+const tg = window.Telegram?.WebApp || null;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+}
+
 const QUEST_TASKS = [
     "🗺️ Знайди стару карту, яка веде до загубленого міста.",
     "🐉 Відшукай драконяче яйце у таємничій печері.",
@@ -26,6 +34,7 @@ const MOOD_PHRASES = [
 
 // Лічильник дій за поточний сеанс
 let clickCount = 0;
+let currentTask = "";
 
 // Знаходимо елементи сторінки
 const questButton = document.getElementById("quest-button");
@@ -56,10 +65,29 @@ function registerAction(timestampElement) {
 // Генеруємо нове завдання
 questButton.addEventListener("click", function() {
     const randomIndex = Math.floor(Math.random() * QUEST_TASKS.length);
-    questText.textContent = QUEST_TASKS[randomIndex];
+
+    currentTask = QUEST_TASKS[randomIndex];
+    questText.textContent = currentTask;
+
+    if (tg) {
+        tg.MainButton.setText("Надіслати завдання в чат 🚀");
+        tg.MainButton.show();
+    }
 
     registerAction(questTimestamp);
 });
+
+// Надсилаємо завдання в Telegram
+if (tg) {
+    tg.MainButton.onClick(function() {
+        if (currentTask) {
+            tg.sendData(JSON.stringify({
+                type: "quest",
+                task: currentTask
+            }));
+        }
+    });
+}
 
 // Генеруємо вміст наплічника
 inventoryButton.addEventListener("click", function() {
