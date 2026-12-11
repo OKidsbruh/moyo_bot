@@ -72,9 +72,11 @@ f"Вітаю у світі пригод, {user_name}! 🗺️\n"
 
 @bot.message_handler(commands=["app"])
 def handle_app(message):
-    keyboard = types.InlineKeyboardMarkup()
+    # tg.sendData() працює ТІЛЬКИ якщо Mini App відкрито з кнопки reply-клавіатури
+    # (KeyboardButton), а не з inline-кнопки.
+    keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
 
-    button = types.InlineKeyboardButton(
+    button = types.KeyboardButton(
         text="Відкрити екран асистента 🗺️",
         web_app=types.WebAppInfo(url=MINIAPP_URL)
     )
@@ -173,7 +175,11 @@ def handle_inventory(message):
 
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
-    payload = json.loads(message.web_app_data.data)
+    try:
+        payload = json.loads(message.web_app_data.data)
+    except json.JSONDecodeError:
+        bot.send_message(message.chat.id, "Не вдалося прочитати дані з веб-додатка.")
+        return
     if payload.get("type") == "quest":
         task = payload.get("task", "")
         text = (

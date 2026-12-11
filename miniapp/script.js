@@ -14,6 +14,14 @@ function applyTelegramTheme() {
         document.documentElement.style.setProperty('--secondary-bg-color', theme.secondary_bg_color || '#2d2745');
         document.documentElement.style.setProperty('--card-bg', theme.secondary_bg_color || '#2d2745');
     }
+
+    // Шапка та фон вікна Telegram — в колір сторінки
+    if (tg?.setHeaderColor && tg.themeParams?.bg_color) {
+        try {
+            tg.setHeaderColor(tg.themeParams.bg_color);
+            tg.setBackgroundColor(tg.themeParams.bg_color);
+        } catch (e) { /* старі версії клієнта */ }
+    }
 }
 
 if (tg) {
