@@ -185,15 +185,12 @@ INVENTORY_POOL = [
 
 @bot.message_handler(commands=["quest"])
 def handle_quest(message):
+    user = get_or_create_user(users_data, message)
     quest = random.choice(QUEST_TASKS)
-
-    text = (
-        "📜 Твоє нове завдання:\n\n"
-        f"⚔️ {quest}\n\n"
-        "Успіхів у пригоді, мандрівнику!"
-    )
-
-    bot.send_message(message.chat.id, text)
+    user["current_quest"] = quest
+    user["state"] = "waiting_for_report"
+    save_users_data(users_data)
+    bot.send_message(message.chat.id, f"📜 Твоє нове завдання:\n\n⚔️ {quest}\n\nУспіхів у пригоді, мандрівнику!")
 
 
 @bot.message_handler(commands=["inventory"])
@@ -238,21 +235,18 @@ def handle_web_app_data(message):
 
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
-    text = (message.text or "").strip().lower()
-    if text == SECRET_WORD:
-        bot.send_message(message.chat.id, SECRET_REPLY)
+    user = get_or_create_user(users_data, message)
+    if user["state"] == "waiting_for_report" and user["current_quest"]:
+        user["completed_quests"] += 1
+        user["current_quest"] = None
+        user["state"] = "idle"
+        save_users_data(users_data)
+        bot.send_message(message.chat.id, "🎉 Квест зараховано! Молодець, мандрівнику!")
         return
-    if re.search(rf"(?<!\w){LORD_WORD}(?!\w)", text):
-        reply = LORD_REPLY.format(name=traveler_name(message))
+    else:
+        reply = random.choice(DEFAULT_REPLIES).format(name=traveler_name(message))
         bot.send_message(message.chat.id, reply)
         return
-    for mood, reply in MOOD_REPLIES.items():
-        if mood in text:
-            bot.send_message(message.chat.id, reply)
-            return
-    reply = random.choice(DEFAULT_REPLIES).format(name=traveler_name(message))
-    bot.send_message(message.chat.id, reply)
-
 if __name__ == "__main__":
     print("Бот успішно запущений і слухає повідомлення...")
     bot.polling()
