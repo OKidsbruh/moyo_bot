@@ -5,6 +5,30 @@ import random
 import json
 from config import BOT_TOKEN
 
+USERS_DATA_FILE = "users_data.json"
+def load_users_data():
+    try:
+        with open(USERS_DATA_FILE, "r") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+def save_users_data(data):
+    with open(USERS_DATA_FILE, "w") as f:
+        json.dump(data, f)
+users_data = load_users_data()
+
+def get_or_create_user(users_data, message):
+    user_id = str(message.from_user.id)
+    if user_id not in users_data:
+        users_data[user_id] = {
+            "first_name": message.from_user.first_name,
+            "state": "idle",
+            "completed_quests": 0,
+            "current_quest": None,
+            "inventory": []
+        }
+    return users_data[user_id]
 
 MINIAPP_URL = "https://okidsbruh.github.io/moyo_bot_pages/"
 bot = telebot.TeleBot(BOT_TOKEN)
@@ -57,17 +81,27 @@ def traveler_name(message):
     name = (user.first_name or "").strip() if user else ""
     return name or "мандрівнику"
 
+
+
 @bot.message_handler(commands=["start"])
 
 def handle_start(message):
-    user_name = message.from_user.first_name
-    text = (
-f"Вітаю у світі пригод, {user_name}! 🗺️\n"
-"Я твій особистий провідник у цьому квесті.\n"
-"Напиши /help, щоб подивитися мої можливості."
-
-)
+    user = get_or_create_user(users_data, message)
+    user_name = user["first_name"]
+    if user["completed_quests"] > 0 or user["inventory"]:
+        text = (
+            f"Вітаю у світі пригод, {user_name}! 🗺️\n"
+            f"Ти вже пройшов {user['completed_quests']} квестів і маєш {len(user['inventory'])} предметів у наплічнику.\n"
+            "Напиши /help, щоб подивитися мої можливості."
+        )
+    else:
+        text = (
+            f"Вітаю у світі пригод, {user_name}! 🗺️\n"
+            "Я твій особистий провідник у цьому квесті.\n"
+            "Напиши /help, щоб подивитися мої можливості."
+        )
     bot.send_message(message.chat.id, text)
+    save_users_data(users_data)
 
 
 @bot.message_handler(commands=["app"])
