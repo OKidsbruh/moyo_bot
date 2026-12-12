@@ -247,7 +247,8 @@ def handle_progress(message):
         f"🏆 Виконано квестів: {user['completed_quests']}\n"
         f"🎒 Наплічник:\n{items_str}"
     )
-bot.send_message(message.chat.id, text)
+    bot.send_message(message.chat.id, text)
+    return
 
 
 @bot.message_handler(func=lambda message: True)
