@@ -34,7 +34,9 @@ def get_or_create_user(users_data, message):
             "first_name": message.from_user.first_name,
             "state": "idle",
             "completed_quests": 0,
+            "solved_riddles": 0,
             "current_quest": None,
+            "current_riddle": None,
             "inventory": []
         }
     return users_data[user_id]
@@ -132,22 +134,23 @@ def handle_app(message):
 
 
 RIDDLES = [
-    "🗺️ Що можна побачити на карті, але не можна знайти в лісі?\nВідповідь: дорогу.",
-    "🏔️ Чим більше йдеш, тим більше їх залишаєш позаду. Що це?\nВідповідь: сліди.",
-    "🧭 Завжди показує напрямок, але ніколи не рухається сам. Що це?\nВідповідь: компас.",
-    "🏰 Я маю стіни, вежі та ворота, але в мені ніхто не живе. Що це?\nВідповідь: покинутий замок."
+    {"question": "🗺️ Що можна побачити на карті, але не можна знайти в лісі?", "answer": "дорогу"},
+    {"question": "🏔️ Чим більше йдеш, тим більше їх залишаєш позаду. Що це?", "answer": "сліди"},
+    {"question": "🧭 Завжди показує напрямок, але ніколи не рухається сам. Що це?", "answer": "компас"},
+    {"question": "🏰 Я маю стіни, вежі та ворота, але в мені ніхто не живе. Що це?", "answer": "замок"},
 ]
 
 @bot.message_handler(commands=["riddle"])
 def handle_riddle(message):
+    record = get_or_create_user(users_data, message)
     riddle = random.choice(RIDDLES)
-
-    text = (
-        "🧙 Загадка від Moyo:\n\n"
-        f"{riddle}"
+    record["current_riddle"] = riddle
+    record["state"] = "waiting_for_riddle_answer"
+    save_users_data(users_data)
+    bot.send_message(
+        message.chat.id,
+        f"🧙 Загадка від Moyo:\n\n{riddle['question']}\n\nНапиши свою відповідь одним словом!"
     )
-
-    bot.send_message(message.chat.id, text)
 
 HELP_TEXT = (
     "📜 Що вміє твій провідник:\n"
@@ -258,6 +261,21 @@ def handle_progress(message):
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
     user = get_or_create_user(users_data, message)
+    if user["state"] == "waiting_for_riddle_answer" and user.get("current_riddle"):
+        correct = user["current_riddle"]["answer"].strip().lower()
+        guess = (message.text or "").strip().lower()
+        if guess == correct:
+            user["solved_riddles"] = user.get("solved_riddles", 0) + 1
+            user["current_riddle"] = None
+            user["state"] = "idle"
+            save_users_data(users_data)
+            bot.send_message(
+                message.chat.id,
+                f"🏆 Правильно! Ти розгадав загадку! Усього розгадано: {user['solved_riddles']}."
+            )
+        else:
+            bot.send_message(message.chat.id, "Не зовсім так! Спробуй ще раз або подумай уважніше!")
+        return
     if user["state"] == "waiting_for_report" and user["current_quest"]:
         user["completed_quests"] += 1
         user["current_quest"] = None
