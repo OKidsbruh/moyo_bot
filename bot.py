@@ -233,6 +233,23 @@ def handle_web_app_data(message):
         text = "Отримано невідомі дані з веб-додатка."
         bot.send_message(message.chat.id, text)
 
+
+@bot.message_handler(commands=["progress"])
+
+def handle_progress(message):
+    user = get_or_create_user(users_data, message)
+    if user["inventory"]:
+        items_str = "\n".join(f"- {item}" for item in user["inventory"])
+    else:
+        items_str = "поки порожньо"
+    text = (
+        f"📊 Прогрес мандрівника {user['first_name']}:\n"
+        f"🏆 Виконано квестів: {user['completed_quests']}\n"
+        f"🎒 Наплічник:\n{items_str}"
+    )
+bot.send_message(message.chat.id, text)
+
+
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
     user = get_or_create_user(users_data, message)
