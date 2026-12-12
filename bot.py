@@ -148,6 +148,7 @@ HELP_TEXT = (
     "/help - показати цю довідку\n"
     "/app - відкрити екран асистента\n"
     "/quest - отримати завдання на подорож\n"
+    "/progress - переглянути прогрес\n"
     "/inventory - переглянути наплічник\n"
     "/riddle - отримати загадку\n"
     "/dice - кинути кубик\n\n"
@@ -206,34 +207,26 @@ def handle_inventory(message):
 
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
-    try:
-        payload = json.loads(message.web_app_data.data)
-    except json.JSONDecodeError:
-        bot.send_message(message.chat.id, "Не вдалося прочитати дані з веб-додатка.")
-        return
+    payload = json.loads(message.web_app_data.data)
+    user = get_or_create_user(users_data, message)
     if payload.get("type") == "quest":
         task = payload.get("task", "")
-        text = (
-            f"🎯 Провідник отримав твоє завдання з Mini App!\n\n"
-            f"Твій квест:\n«{task}»\n\n"
-            f"Гарної подорожі, мандрівнику! 🗺️"
-        )
-        bot.send_message(message.chat.id, text)
-
+        user["completed_quests"] += 1
+        user["current_quest"] = None
+        user["state"] = "idle"
+        text = f"📱 Вибір із застосунку отримано!\n«{task}» зараховано до виконаних завдань!"
     elif payload.get("type") == "inventory":
         items = payload.get("items", [])
-        text = (
-            "🎒 Провідник отримав твоє спорядження!\n\n"
-            "Твій наплічник:\n• "
-            + "\n• ".join(items)
-        )
-        bot.send_message(message.chat.id, text)
-
+        for item in items:
+            if item not in user["inventory"]:
+                user["inventory"].append(item)
+        items_list = "\n".join(f"- {i}" for i in user["inventory"])
+        text = f"🎒 Твій наплічник оновлено даними з екрана:\n{items_list}"
     else:
-        text = "Отримано невідомі дані з веб-додатка."
-        bot.send_message(message.chat.id, text)
-
-
+        text = "Отримано невідомий тип даних із застосунку."
+    bot.send_message(message.chat.id, text)
+    save_users_data(users_data)
+    return
 @bot.message_handler(commands=["progress"])
 
 def handle_progress(message):
