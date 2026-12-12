@@ -5,18 +5,27 @@ import random
 import json
 from config import BOT_TOKEN
 
+MINIAPP_URL = "https://okidsbruh.github.io/moyo_bot_pages/"
+bot = telebot.TeleBot(BOT_TOKEN)
+
 USERS_DATA_FILE = "users_data.json"
+
+
 def load_users_data():
     try:
-        with open(USERS_DATA_FILE, "r") as f:
+        with open(USERS_DATA_FILE, "r", encoding="utf-8") as f:
             return json.load(f)
     except (FileNotFoundError, json.JSONDecodeError):
         return {}
 
-def save_users_data(data):
-    with open(USERS_DATA_FILE, "w") as f:
-        json.dump(data, f)
+
+def save_users_data(users_data):
+    with open(USERS_DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(users_data, f, ensure_ascii=False, indent=2)
+
+
 users_data = load_users_data()
+
 
 def get_or_create_user(users_data, message):
     user_id = str(message.from_user.id)
@@ -30,8 +39,6 @@ def get_or_create_user(users_data, message):
         }
     return users_data[user_id]
 
-MINIAPP_URL = "https://okidsbruh.github.io/moyo_bot_pages/"
-bot = telebot.TeleBot(BOT_TOKEN)
 
 SECRET_WORD = "артефакт"
 SECRET_REPLY = (
@@ -53,7 +60,7 @@ MOOD_REPLIES = {
     "боюсь": "Боятися — не сором. Я поруч, і я не з тих, хто тікає першим.",
 }
 
-DEFAULT_REPLIES = [
+GUIDE_REPLIES = [
     "{name}, я не твій бот, я Moyo! І не збираюся виконувати всі твої накази!",
     "Гей, {name}, полегше! Я Moyo, а не твій особистий слуга!",
     "{name}, не думай, що можеш мною командувати. У мене є власний характер!",
@@ -191,7 +198,7 @@ def handle_quest(message):
     user["current_quest"] = quest
     user["state"] = "waiting_for_report"
     save_users_data(users_data)
-    bot.send_message(message.chat.id, f"📜 Твоє нове завдання:\n\n⚔️ {quest}\n\nУспіхів у пригоді, мандрівнику!")
+    bot.send_message(message.chat.id, f"📜 Твоє нове завдання:\n\n⚔️ {quest}\n\n✍️ Коли впораєшся — надішли мені звіт одним повідомленням!")
 
 
 @bot.message_handler(commands=["inventory"])
@@ -207,7 +214,11 @@ def handle_inventory(message):
 
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
-    payload = json.loads(message.web_app_data.data)
+    try:
+        payload = json.loads(message.web_app_data.data)
+    except json.JSONDecodeError:
+        bot.send_message(message.chat.id, "Не вдалося прочитати дані із застосунку.")
+        return
     user = get_or_create_user(users_data, message)
     if payload.get("type") == "quest":
         task = payload.get("task", "")
@@ -252,10 +263,10 @@ def handle_any_message(message):
         user["current_quest"] = None
         user["state"] = "idle"
         save_users_data(users_data)
-        bot.send_message(message.chat.id, "🎉 Квест зараховано! Молодець, мандрівнику!")
+        bot.send_message(message.chat.id, f"🎉 Квест зараховано! Це твій квест №{user['completed_quests']}. Молодець, мандрівнику!")
         return
     else:
-        reply = random.choice(DEFAULT_REPLIES).format(name=traveler_name(message))
+        reply = random.choice(GUIDE_REPLIES).format(name=traveler_name(message))
         bot.send_message(message.chat.id, reply)
         return
 if __name__ == "__main__":
