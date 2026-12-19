@@ -3,22 +3,7 @@ import telebot
 from telebot import types
 import random
 import json
-import os
-from dotenv import load_dotenv
-
-# Завантажуємо змінні середовища з локального файлу .env
-load_dotenv()
-
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-if not BOT_TOKEN:
-    raise RuntimeError(
-        "❌ Не знайдено BOT_TOKEN! Перевір, що файл .env існує в папці проєкту "
-        "і містить рядок виду: BOT_TOKEN=твій_токен"
-    )
-
-MINIAPP_URL = os.getenv("MINIAPP_URL", "")
-USERS_DATA_FILE = os.getenv("USERS_DATA_FILE", "users_data.json")
-BOT_MODE = os.getenv("BOT_MODE", "dev")
+from settings import BOT_TOKEN, MINIAPP_URL, USERS_DATA_FILE, BOT_MODE, mask_token
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -301,5 +286,6 @@ def handle_any_message(message):
         bot.send_message(message.chat.id, reply)
         return
 if __name__ == "__main__":
+    print(f"Бот запускається у режимі {BOT_MODE}, токен: {mask_token(BOT_TOKEN)}")
     print("Бот успішно запущений і слухає повідомлення...")
     bot.polling()
