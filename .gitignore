@@ -1,3 +1,4 @@
 config.py
 pycache/
 users_data.json
+.env

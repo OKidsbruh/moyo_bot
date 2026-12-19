@@ -3,7 +3,18 @@ import telebot
 from telebot import types
 import random
 import json
-from config import BOT_TOKEN
+import os
+from dotenv import load_dotenv
+
+# Завантажуємо змінні середовища з локального файлу .env
+load_dotenv()
+
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+if not BOT_TOKEN:
+    raise RuntimeError(
+        "❌ Не знайдено BOT_TOKEN! Перевір, що файл .env існує в папці проєкту "
+        "і містить рядок виду: BOT_TOKEN=твій_токен"
+    )
 
 MINIAPP_URL = "https://okidsbruh.github.io/moyo_bot_pages/"
 bot = telebot.TeleBot(BOT_TOKEN)
