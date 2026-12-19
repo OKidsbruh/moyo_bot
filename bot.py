@@ -16,10 +16,11 @@ if not BOT_TOKEN:
         "і містить рядок виду: BOT_TOKEN=твій_токен"
     )
 
-MINIAPP_URL = "https://okidsbruh.github.io/moyo_bot_pages/"
-bot = telebot.TeleBot(BOT_TOKEN)
+MINIAPP_URL = os.getenv("MINIAPP_URL", "")
+USERS_DATA_FILE = os.getenv("USERS_DATA_FILE", "users_data.json")
+BOT_MODE = os.getenv("BOT_MODE", "dev")
 
-USERS_DATA_FILE = "users_data.json"
+bot = telebot.TeleBot(BOT_TOKEN)
 
 
 def load_users_data():
@@ -120,7 +121,8 @@ def handle_start(message):
             "Я твій особистий провідник у цьому квесті.\n"
             "Напиши /help, щоб подивитися мої можливості."
         )
-    bot.send_message(message.chat.id, text)
+    prefix = "[DEV] " if BOT_MODE == "dev" else ""
+    bot.send_message(message.chat.id, f"{prefix}{text}")
     save_users_data(users_data)
 
 
