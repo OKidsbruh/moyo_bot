@@ -1,7 +1,7 @@
 {
   "1816704792": {
     "first_name": "Sasha",
-    "state": "idle",
+    "state": "waiting_for_treasure_code",
     "completed_quests": 0,
     "solved_riddles": 2,
     "current_quest": "💎 Знайди кристал, який виконує одне бажання.",

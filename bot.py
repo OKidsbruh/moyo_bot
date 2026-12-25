@@ -1,15 +1,22 @@
+
 import os
 import re
 import telebot
 from telebot import types
 import random
 import json
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from settings import BOT_TOKEN, MINIAPP_URL, USERS_DATA_FILE, BOT_MODE, mask_token
 
-bot = telebot.TeleBot(BOT_TOKEN)
 TREASURE_CODE = os.getenv("TREASURE_CODE")
 if not TREASURE_CODE:
     raise RuntimeError("Не налаштовано TREASURE_CODE у файлі .env!")
+
+bot = telebot.TeleBot(BOT_TOKEN)
+
 
 def load_users_data():
     try:
@@ -48,6 +55,7 @@ SECRET_REPLY = (
     "Нікому не кажи це слово вголос: я прикидаюся впертим, "
     "але тих, хто знає пароль, я вже не можу ігнорувати."
 )
+
 LORD_WORD = "раб"
 LORD_REPLY = "Так, {name}, мій пане, я вас слухаю. Тільки не бийте."
 
@@ -91,12 +99,11 @@ def traveler_name(message):
     return name or "мандрівнику"
 
 
-
 @bot.message_handler(commands=["start"])
-
 def handle_start(message):
     user = get_or_create_user(users_data, message)
     user_name = user["first_name"]
+
     if user["completed_quests"] > 0 or user["inventory"]:
         text = (
             f"Вітаю у світі пригод, {user_name}! 🗺️\n"
@@ -109,6 +116,7 @@ def handle_start(message):
             "Я твій особистий провідник у цьому квесті.\n"
             "Напиши /help, щоб подивитися мої можливості."
         )
+
     prefix = "[DEV] " if BOT_MODE == "dev" else ""
     bot.send_message(message.chat.id, f"{prefix}{text}")
     save_users_data(users_data)
@@ -116,8 +124,6 @@ def handle_start(message):
 
 @bot.message_handler(commands=["app"])
 def handle_app(message):
-    # tg.sendData() працює ТІЛЬКИ якщо Mini App відкрито з кнопки reply-клавіатури
-    # (KeyboardButton), а не з inline-кнопки.
     keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
 
     button = types.KeyboardButton(
@@ -141,23 +147,30 @@ RIDDLES = [
     {"question": "🏰 Я маю стіни, вежі та ворота, але в мені ніхто не живе. Що це?", "answer": "замок"},
 ]
 
+
 @bot.message_handler(commands=["riddle"])
 def handle_riddle(message):
     record = get_or_create_user(users_data, message)
     riddle = random.choice(RIDDLES)
+
     record["current_riddle"] = riddle
     record["state"] = "waiting_for_riddle_answer"
+
     save_users_data(users_data)
+
     bot.send_message(
         message.chat.id,
         f"🧙 Загадка від Moyo:\n\n{riddle['question']}\n\nНапиши свою відповідь одним словом!"
     )
 
+
 @bot.message_handler(commands=["treasure"])
 def handle_treasure(message):
     user = get_or_create_user(users_data, message)
+
     user["state"] = "waiting_for_treasure_code"
     save_users_data(users_data)
+
     bot.send_message(
         message.chat.id,
         "🏛 Ти стоїш перед зачиненими воротами Стародавньої Скарбниці. Назви таємне слово-пароль!"
@@ -178,9 +191,12 @@ HELP_TEXT = (
     "Або просто напиши мені будь-яке повідомлення!"
 )
 
+
 @bot.message_handler(commands=["help"])
 def handle_help(message):
     bot.send_message(message.chat.id, HELP_TEXT)
+
+
 @bot.message_handler(commands=["dice"])
 def handle_dice(message):
     dice_message = bot.send_dice(message.chat.id, emoji="🎲")
@@ -189,6 +205,7 @@ def handle_dice(message):
         f"Ти кинув кубик і випало число: {dice_message.dice.value}"
     )
     return dice_message.dice.value
+
 
 QUEST_TASKS = [
     "🗺️ Знайди стару карту, яка веде до загубленого міста.",
@@ -207,14 +224,21 @@ INVENTORY_POOL = [
     "📜 Стародавній сувій"
 ]
 
+
 @bot.message_handler(commands=["quest"])
 def handle_quest(message):
     user = get_or_create_user(users_data, message)
     quest = random.choice(QUEST_TASKS)
+
     user["current_quest"] = quest
     user["state"] = "waiting_for_report"
+
     save_users_data(users_data)
-    bot.send_message(message.chat.id, f"📜 Твоє нове завдання:\n\n⚔️ {quest}\n\n✍️ Коли впораєшся — надішли мені звіт одним повідомленням!")
+
+    bot.send_message(
+        message.chat.id,
+        f"📜 Твоє нове завдання:\n\n⚔️ {quest}\n\n✍️ Коли впораєшся — надішли мені звіт одним повідомленням!"
+    )
 
 
 @bot.message_handler(commands=["inventory"])
@@ -228,6 +252,7 @@ def handle_inventory(message):
 
     bot.send_message(message.chat.id, text)
 
+
 @bot.message_handler(content_types=["web_app_data"])
 def handle_web_app_data(message):
     try:
@@ -235,38 +260,49 @@ def handle_web_app_data(message):
     except json.JSONDecodeError:
         bot.send_message(message.chat.id, "Не вдалося прочитати дані із застосунку.")
         return
+
     user = get_or_create_user(users_data, message)
+
     if payload.get("type") == "quest":
         task = payload.get("task", "")
         user["completed_quests"] += 1
         user["current_quest"] = None
         user["state"] = "idle"
         text = f"📱 Вибір із застосунку отримано!\n«{task}» зараховано до виконаних завдань!"
+
     elif payload.get("type") == "inventory":
         items = payload.get("items", [])
+
         for item in items:
             if item not in user["inventory"]:
                 user["inventory"].append(item)
+
         items_list = "\n".join(f"- {i}" for i in user["inventory"])
         text = f"🎒 Твій наплічник оновлено даними з екрана:\n{items_list}"
+
     else:
         text = "Отримано невідомий тип даних із застосунку."
+
     bot.send_message(message.chat.id, text)
     save_users_data(users_data)
     return
-@bot.message_handler(commands=["progress"])
 
+
+@bot.message_handler(commands=["progress"])
 def handle_progress(message):
     user = get_or_create_user(users_data, message)
+
     if user["inventory"]:
         items_str = "\n".join(f"- {item}" for item in user["inventory"])
     else:
         items_str = "поки порожньо"
+
     text = (
         f"📊 Прогрес мандрівника {user['first_name']}:\n"
         f"🏆 Виконано квестів: {user['completed_quests']}\n"
         f"🎒 Наплічник:\n{items_str}"
     )
+
     bot.send_message(message.chat.id, text)
     return
 
@@ -274,32 +310,77 @@ def handle_progress(message):
 @bot.message_handler(func=lambda message: True)
 def handle_any_message(message):
     user = get_or_create_user(users_data, message)
+
+    # Перевірка пароля до Стародавньої Скарбниці
+    if user["state"] == "waiting_for_treasure_code":
+        guess = (message.text or "").strip().lower()
+
+        if guess == TREASURE_CODE.strip().lower():
+            treasure_item = "🏆 Старовинний кубок королів"
+
+            if treasure_item not in user["inventory"]:
+                user["inventory"].append(treasure_item)
+
+            user["state"] = "idle"
+            save_users_data(users_data)
+
+            bot.send_message(
+                message.chat.id,
+                f"🎉 Вітаю! Ти відкрив Стародавню Скарбницю!\n"
+                f"Твій скарб: {treasure_item}"
+            )
+        else:
+            bot.send_message(
+                message.chat.id,
+                "Замок навіть не ворухнувся. Пароль невірний, спробуй ще раз!"
+            )
+
+        return
+
+    # Перевірка відповіді на загадку
     if user["state"] == "waiting_for_riddle_answer" and user.get("current_riddle"):
         correct = user["current_riddle"]["answer"].strip().lower()
         guess = (message.text or "").strip().lower()
+
         if guess == correct:
             user["solved_riddles"] = user.get("solved_riddles", 0) + 1
             user["current_riddle"] = None
             user["state"] = "idle"
+
             save_users_data(users_data)
+
             bot.send_message(
                 message.chat.id,
                 f"🏆 Правильно! Ти розгадав загадку! Усього розгадано: {user['solved_riddles']}."
             )
         else:
-            bot.send_message(message.chat.id, "Не зовсім так! Спробуй ще раз або подумай уважніше!")
+            bot.send_message(
+                message.chat.id,
+                "Не зовсім так! Спробуй ще раз або подумай уважніше!"
+            )
+
         return
+
+    # Перевірка звіту про квест
     if user["state"] == "waiting_for_report" and user["current_quest"]:
         user["completed_quests"] += 1
         user["current_quest"] = None
         user["state"] = "idle"
+
         save_users_data(users_data)
-        bot.send_message(message.chat.id, f"🎉 Квест зараховано! Це твій квест №{user['completed_quests']}. Молодець, мандрівнику!")
+
+        bot.send_message(
+            message.chat.id,
+            f"🎉 Квест зараховано! Це твій квест №{user['completed_quests']}. Молодець, мандрівнику!"
+        )
         return
-    else:
-        reply = random.choice(GUIDE_REPLIES).format(name=traveler_name(message))
-        bot.send_message(message.chat.id, reply)
-        return
+
+    # Звичайна відповідь Moyo
+    reply = random.choice(GUIDE_REPLIES).format(name=traveler_name(message))
+    bot.send_message(message.chat.id, reply)
+    return
+
+
 if __name__ == "__main__":
     print(f"Бот запускається у режимі {BOT_MODE}, токен: {mask_token(BOT_TOKEN)}")
     print("Бот успішно запущений і слухає повідомлення...")
