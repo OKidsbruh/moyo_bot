@@ -1,6 +1,6 @@
+import os
 import re
 import telebot
-import os
 from telebot import types
 import random
 import json
@@ -8,7 +8,6 @@ from settings import BOT_TOKEN, MINIAPP_URL, USERS_DATA_FILE, BOT_MODE, mask_tok
 
 bot = telebot.TeleBot(BOT_TOKEN)
 TREASURE_CODE = os.getenv("TREASURE_CODE")
-
 if not TREASURE_CODE:
     raise RuntimeError("Не налаштовано TREASURE_CODE у файлі .env!")
 
@@ -118,7 +117,7 @@ def handle_start(message):
 @bot.message_handler(commands=["app"])
 def handle_app(message):
     # tg.sendData() працює ТІЛЬКИ якщо Mini App відкрито з кнопки reply-клавіатури
-    # (KeyboardButton), а не з inline-кнопки.c
+    # (KeyboardButton), а не з inline-кнопки.
     keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
 
     button = types.KeyboardButton(
@@ -154,6 +153,17 @@ def handle_riddle(message):
         f"🧙 Загадка від Moyo:\n\n{riddle['question']}\n\nНапиши свою відповідь одним словом!"
     )
 
+@bot.message_handler(commands=["treasure"])
+def handle_treasure(message):
+    user = get_or_create_user(users_data, message)
+    user["state"] = "waiting_for_treasure_code"
+    save_users_data(users_data)
+    bot.send_message(
+        message.chat.id,
+        "🏛 Ти стоїш перед зачиненими воротами Стародавньої Скарбниці. Назви таємне слово-пароль!"
+    )
+
+
 HELP_TEXT = (
     "📜 Що вміє твій провідник:\n"
     "/start - познайомитися з провідником\n"
@@ -163,6 +173,7 @@ HELP_TEXT = (
     "/progress - переглянути прогрес\n"
     "/inventory - переглянути наплічник\n"
     "/riddle - отримати загадку\n"
+    "/treasure - відкрити Стародавню Скарбницю\n"
     "/dice - кинути кубик\n\n"
     "Або просто напиши мені будь-яке повідомлення!"
 )
