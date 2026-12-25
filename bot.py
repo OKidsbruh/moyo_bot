@@ -1,12 +1,16 @@
 import re
 import telebot
+import os
 from telebot import types
 import random
 import json
 from settings import BOT_TOKEN, MINIAPP_URL, USERS_DATA_FILE, BOT_MODE, mask_token
 
 bot = telebot.TeleBot(BOT_TOKEN)
+TREASURE_CODE = os.getenv("TREASURE_CODE")
 
+if not TREASURE_CODE:
+    raise RuntimeError("Не налаштовано TREASURE_CODE у файлі .env!")
 
 def load_users_data():
     try:
@@ -114,7 +118,7 @@ def handle_start(message):
 @bot.message_handler(commands=["app"])
 def handle_app(message):
     # tg.sendData() працює ТІЛЬКИ якщо Mini App відкрито з кнопки reply-клавіатури
-    # (KeyboardButton), а не з inline-кнопки.
+    # (KeyboardButton), а не з inline-кнопки.c
     keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True)
 
     button = types.KeyboardButton(
@@ -288,4 +292,4 @@ def handle_any_message(message):
 if __name__ == "__main__":
     print(f"Бот запускається у режимі {BOT_MODE}, токен: {mask_token(BOT_TOKEN)}")
     print("Бот успішно запущений і слухає повідомлення...")
-    bot.polling()
+    bot.infinity_polling()
